@@ -1,0 +1,2174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Automation with Kushal</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #0f1729;
+    --card: #131d35;
+    --border: #1e3a5f;
+    --accent: #00d4ff;
+    --accent2: #ff6b35;
+    --accent3: #39ff14;
+    --text: #c8d8f0;
+    --text-dim: #5a7a9a;
+    --glow: 0 0 20px rgba(0,212,255,0.3);
+    --glow2: 0 0 20px rgba(255,107,53,0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Exo 2', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HEADER */
+  header {
+    position: relative;
+    z-index: 10;
+    padding: 0 2rem;
+    background: linear-gradient(180deg, #050810 0%, transparent 100%);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 0;
+  }
+
+  .logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.4rem;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: #fff;
+    text-shadow: 0 0 30px var(--accent);
+  }
+
+  .logo span { color: var(--accent); }
+
+  .badge {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent3);
+    background: rgba(57,255,20,0.1);
+    border: 1px solid var(--accent3);
+    padding: 3px 10px;
+    border-radius: 2px;
+    letter-spacing: 2px;
+    animation: blink 2s step-end infinite;
+  }
+
+  @keyframes blink { 50% { opacity: 0.5; } }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    z-index: 5;
+    text-align: center;
+    padding: 4rem 2rem 3rem;
+  }
+
+  .hero-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    color: #fff;
+    text-shadow: 0 0 40px rgba(0,212,255,0.5);
+    margin-bottom: 0.8rem;
+  }
+
+  .hero-title .highlight { color: var(--accent); }
+  .hero-title .highlight2 { color: var(--accent2); }
+
+  .hero-sub {
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--text-dim);
+    font-size: 0.95rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+
+  .topic-pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .pill {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    padding: 4px 12px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    transition: all 0.2s;
+  }
+
+  .pill:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* NAV TABS */
+  .nav-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,14,26,0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+  }
+
+  .nav-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .nav-inner::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 1.5px;
+    padding: 1rem 1.4rem;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .tab-btn:hover { color: var(--text); border-bottom-color: var(--border); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* MAIN */
+  main {
+    position: relative;
+    z-index: 5;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .section-header {
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .section-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--border);
+  }
+
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .section-desc {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    margin-top: 0.2rem;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  /* CARDS */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+
+  .card:hover {
+    border-color: var(--accent);
+    box-shadow: var(--glow);
+  }
+
+  .card-header {
+    background: linear-gradient(135deg, rgba(0,212,255,0.08), rgba(0,0,0,0));
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+
+  .card-id {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-dim);
+  }
+
+  .card-body { padding: 1.5rem; }
+
+  /* FORM ELEMENTS */
+  label {
+    display: block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="number"],
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"],
+  input[type="month"],
+  input[type="week"],
+  input[type="color"],
+  input[type="range"],
+  select,
+  textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.85rem;
+    padding: 0.6rem 0.8rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    margin-bottom: 1rem;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(0,212,255,0.1);
+  }
+
+  select option { background: var(--surface); }
+
+  textarea { resize: vertical; min-height: 80px; }
+
+  /* BUTTONS */
+  .btn {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 0.6rem 1.4rem;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+  }
+
+  .btn-primary:hover {
+    background: #fff;
+    box-shadow: var(--glow);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+  }
+
+  .btn-secondary:hover {
+    background: rgba(0,212,255,0.1);
+  }
+
+  .btn-danger {
+    background: #ff3b3b;
+    color: #fff;
+  }
+
+  .btn-danger:hover { background: #ff6b6b; box-shadow: 0 0 20px rgba(255,59,59,0.4); }
+
+  .btn-success {
+    background: var(--accent3);
+    color: #000;
+  }
+
+  .btn-success:hover { box-shadow: 0 0 20px rgba(57,255,20,0.4); }
+
+  .btn-warn {
+    background: var(--accent2);
+    color: #fff;
+  }
+
+  .btn-warn:hover { box-shadow: var(--glow2); }
+
+  .btn-sm { font-size: 0.62rem; padding: 0.4rem 0.9rem; }
+
+  .btn-row { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.5rem; }
+
+  /* CHECKBOXES / RADIO */
+  .check-group, .radio-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    margin-bottom: 1rem;
+  }
+
+  .check-item, .radio-item {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: var(--text);
+    transition: color 0.2s;
+  }
+
+  .check-item:hover, .radio-item:hover { color: var(--accent); }
+
+  .check-item input[type="checkbox"],
+  .radio-item input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    margin: 0;
+  }
+
+  /* RESULT BOX */
+  .result {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.78rem;
+    background: rgba(0,212,255,0.05);
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 4px;
+    padding: 0.7rem 1rem;
+    color: var(--accent);
+    min-height: 36px;
+    margin-top: 0.8rem;
+    word-break: break-all;
+    line-height: 1.6;
+  }
+
+  .result.success { color: var(--accent3); border-color: rgba(57,255,20,0.3); background: rgba(57,255,20,0.05); }
+  .result.error { color: #ff3b3b; border-color: rgba(255,59,59,0.3); background: rgba(255,59,59,0.05); }
+  .result.warn { color: var(--accent2); border-color: rgba(255,107,53,0.3); background: rgba(255,107,53,0.05); }
+
+  /* ALERT BOXES */
+  .alert-demo-area {
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: 4px;
+    padding: 1.5rem;
+    text-align: center;
+    margin-bottom: 1rem;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+  }
+
+  /* TABLE */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    margin-bottom: 1rem;
+  }
+
+  .data-table th {
+    background: rgba(0,212,255,0.1);
+    color: var(--accent);
+    padding: 0.6rem 0.8rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.72rem;
+    letter-spacing: 1px;
+  }
+
+  .data-table td {
+    padding: 0.55rem 0.8rem;
+    border-bottom: 1px solid rgba(30,58,95,0.5);
+    color: var(--text);
+    transition: background 0.2s;
+  }
+
+  .data-table tr:hover td { background: rgba(0,212,255,0.04); }
+
+  /* IFRAME */
+  .frame-box {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .frame-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--text-dim);
+    padding: 0.5rem 0.8rem;
+    border-bottom: 1px solid var(--border);
+    letter-spacing: 1px;
+  }
+
+  iframe {
+    width: 100%;
+    height: 200px;
+    border: none;
+    display: block;
+  }
+
+  /* DRAG DROP */
+  .drag-zone {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .drop-target {
+    min-height: 100px;
+    border: 2px dashed var(--border);
+    border-radius: 6px;
+    padding: 0.8rem;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .drop-target.dragover {
+    border-color: var(--accent);
+    background: rgba(0,212,255,0.05);
+  }
+
+  .drop-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    margin-bottom: 0.5rem;
+    letter-spacing: 1px;
+  }
+
+  .drag-item {
+    background: rgba(0,212,255,0.1);
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    padding: 0.4rem 0.8rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--accent);
+    cursor: grab;
+    display: inline-block;
+    margin: 3px;
+    transition: opacity 0.2s;
+  }
+
+  .drag-item:active { cursor: grabbing; opacity: 0.5; }
+
+  /* PROGRESS */
+  progress {
+    width: 100%;
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+    appearance: none;
+    margin-bottom: 1rem;
+  }
+
+  progress::-webkit-progress-bar { background: var(--surface); border-radius: 4px; }
+  progress::-webkit-progress-value { background: linear-gradient(90deg, var(--accent), var(--accent3)); border-radius: 4px; }
+
+  /* SLIDER */
+  input[type="range"] {
+    -webkit-appearance: none;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 6px var(--accent);
+  }
+
+  /* FILE UPLOAD */
+  .file-drop {
+    border: 2px dashed var(--border);
+    border-radius: 6px;
+    padding: 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 1rem;
+  }
+
+  .file-drop:hover { border-color: var(--accent); background: rgba(0,212,255,0.03); }
+  .file-drop input { display: none; }
+  .file-drop-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+  .file-drop-text { font-family: 'Share Tech Mono', monospace; font-size: 0.78rem; color: var(--text-dim); }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    padding: 2rem;
+    max-width: 500px;
+    width: 90%;
+    box-shadow: 0 0 40px rgba(0,212,255,0.2);
+    animation: modalIn 0.3s ease;
+  }
+
+  @keyframes modalIn {
+    from { transform: scale(0.9) translateY(-20px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  .modal h3 {
+    font-family: 'Orbitron', monospace;
+    color: var(--accent);
+    font-size: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .modal p { font-size: 0.9rem; color: var(--text); margin-bottom: 1.5rem; line-height: 1.6; }
+
+  /* TOOLTIP */
+  .tooltip-wrap {
+    position: relative;
+    display: inline-block;
+  }
+
+  .tooltip-wrap .tooltip-text {
+    visibility: hidden;
+    background: var(--accent);
+    color: #000;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    padding: 5px 10px;
+    border-radius: 4px;
+    position: absolute;
+    bottom: 130%;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+  }
+
+  .tooltip-wrap:hover .tooltip-text { visibility: visible; opacity: 1; }
+
+  /* SCROLL BOX */
+  .scroll-box {
+    height: 150px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.8rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    line-height: 1.8;
+    margin-bottom: 1rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent) var(--surface);
+  }
+
+  /* MOUSE EVENTS */
+  .mouse-pad {
+    height: 130px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    cursor: crosshair;
+    transition: background 0.2s;
+    margin-bottom: 1rem;
+    user-select: none;
+  }
+
+  /* KEYBOARD */
+  .key-display {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.5rem;
+    text-align: center;
+    padding: 1rem;
+    letter-spacing: 4px;
+    color: var(--accent);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    min-height: 60px;
+    margin-bottom: 0.5rem;
+  }
+
+  /* WAITS */
+  .wait-demo {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .spinner {
+    display: none;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner.active { display: block; }
+
+  /* DYNAMIC ELEMENT */
+  #dynamic-container { min-height: 60px; }
+  .dynamic-item {
+    background: rgba(57,255,20,0.1);
+    border: 1px solid var(--accent3);
+    border-radius: 4px;
+    padding: 0.5rem 1rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--accent3);
+    margin-top: 0.5rem;
+    animation: fadeIn 0.5s ease;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* MULTI SELECT */
+  select[multiple] { height: 120px; }
+
+  /* COLOR DISPLAY */
+  .color-preview {
+    width: 100%;
+    height: 50px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    margin-bottom: 1rem;
+    transition: background 0.2s;
+  }
+
+  /* FOOTER */
+  footer {
+    position: relative;
+    z-index: 5;
+    border-top: 1px solid var(--border);
+    padding: 1.5rem 2rem;
+    text-align: center;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+  }
+
+  footer span { color: var(--accent); }
+
+  /* DIVIDER */
+  .divider { height: 1px; background: var(--border); margin: 1.5rem 0; opacity: 0.5; }
+
+  /* SELECT MULTI */
+  .multi-select-info { font-family: 'Share Tech Mono', monospace; font-size: 0.7rem; color: var(--text-dim); margin-bottom: 0.5rem; }
+
+  /* Highlight row */
+  .highlight-row td { background: rgba(0,212,255,0.1) !important; color: var(--accent) !important; }
+
+  /* disabled state */
+  :disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Readonly */
+  input[readonly] { border-style: dashed; color: var(--text-dim); }
+
+  /* TOGGLE SWITCH */
+  .toggle-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.8rem; }
+
+  .toggle {
+    position: relative;
+    width: 46px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+
+  .toggle input { opacity: 0; width: 0; height: 0; }
+
+  .toggle-slider {
+    position: absolute;
+    inset: 0;
+    background: var(--border);
+    border-radius: 24px;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+
+  .toggle-slider::before {
+    content: '';
+    position: absolute;
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.3s;
+  }
+
+  .toggle input:checked + .toggle-slider { background: var(--accent); }
+  .toggle input:checked + .toggle-slider::before { transform: translateX(22px); }
+  .toggle-label { font-size: 0.85rem; color: var(--text); }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .grid { grid-template-columns: 1fr; }
+    .hero-title { font-size: 1.8rem; }
+    .drag-zone { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h3 id="modalTitle">⚡ MODAL DIALOG</h3>
+    <p id="modalBody">This is a Selenium-practice modal window. You can interact with elements inside it and close it.</p>
+    <input type="text" id="modalInput" placeholder="Type something inside modal..." style="margin-bottom:1rem">
+    <div class="btn-row">
+      <button class="btn btn-primary" id="modalConfirm" onclick="closeModal('confirmed')">CONFIRM</button>
+      <button class="btn btn-secondary" id="modalCancel" onclick="closeModal('cancelled')">CANCEL</button>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">Automation <span>with Kushal</span></div>
+    <div class="badge">SELENIUM PRACTICE LAB</div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-title">Master <span class="highlight">Selenium</span><br>One Element at a <span class="highlight2">Time</span></div>
+  <div class="hero-sub">// Interactive Practice Playground //</div>
+  <div class="topic-pills">
+    <span class="pill">DROPDOWNS</span><span class="pill">CHECKBOXES</span><span class="pill">RADIO BUTTONS</span>
+    <span class="pill">DATE PICKER</span><span class="pill">ALERTS</span><span class="pill">FRAMES</span>
+    <span class="pill">TABLES</span><span class="pill">DRAG & DROP</span><span class="pill">FILE UPLOAD</span>
+    <span class="pill">WAITS</span><span class="pill">WINDOWS</span><span class="pill">MODALS</span>
+    <span class="pill">MOUSE EVENTS</span><span class="pill">KEYBOARD</span><span class="pill">DYNAMIC</span>
+  </div>
+</div>
+
+<nav class="nav-tabs">
+  <div class="nav-inner">
+    <button class="tab-btn active" onclick="showTab('dropdowns', this)">Dropdowns</button>
+    <button class="tab-btn" onclick="showTab('checkboxes', this)">Checkboxes</button>
+    <button class="tab-btn" onclick="showTab('radio', this)">Radio Buttons</button>
+    <button class="tab-btn" onclick="showTab('datepicker', this)">Date & Time</button>
+    <button class="tab-btn" onclick="showTab('inputs', this)">Input Fields</button>
+    <button class="tab-btn" onclick="showTab('alerts', this)">Alerts & Popups</button>
+    <button class="tab-btn" onclick="showTab('tables', this)">Tables</button>
+    <button class="tab-btn" onclick="showTab('frames', this)">Frames</button>
+    <button class="tab-btn" onclick="showTab('dragdrop', this)">Drag & Drop</button>
+    <button class="tab-btn" onclick="showTab('files', this)">File Upload</button>
+    <button class="tab-btn" onclick="showTab('waits', this)">Waits</button>
+    <button class="tab-btn" onclick="showTab('mouse', this)">Mouse Events</button>
+    <button class="tab-btn" onclick="showTab('keyboard', this)">Keyboard</button>
+    <button class="tab-btn" onclick="showTab('dynamic', this)">Dynamic Elements</button>
+    <button class="tab-btn" onclick="showTab('windows', this)">Windows & Tabs</button>
+    <button class="tab-btn" onclick="showTab('misc', this)">Miscellaneous</button>
+  </div>
+</nav>
+
+<main>
+
+  <!-- ===== DROPDOWNS ===== -->
+  <div id="dropdowns" class="section active">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <div><div class="section-title">Dropdowns & Select</div><div class="section-desc">// practice select elements, multi-select, dynamic options //</div></div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="card-header"><span class="card-title">SIMPLE SELECT</span><span class="card-id">ID: simple-dropdown</span></div>
+        <div class="card-body">
+          <label for="simple-dropdown">Select a country:</label>
+          <select id="simple-dropdown" onchange="showResult('dd-res1','Selected: '+this.value)">
+            <option value="">-- Select Country --</option>
+            <option value="india">India</option>
+            <option value="usa">United States</option>
+            <option value="uk">United Kingdom</option>
+            <option value="australia">Australia</option>
+            <option value="canada">Canada</option>
+            <option value="germany">Germany</option>
+            <option value="japan">Japan</option>
+          </select>
+          <div class="result" id="dd-res1">Awaiting selection...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">MULTI-SELECT</span><span class="card-id">ID: multi-select</span></div>
+        <div class="card-body">
+          <label for="multi-select">Select skills (hold Ctrl/Cmd):</label>
+          <div class="multi-select-info">// Use selectByVisibleText, selectByIndex, selectByValue //</div>
+          <select id="multi-select" multiple>
+            <option value="java">Java</option>
+            <option value="python">Python</option>
+            <option value="javascript">JavaScript</option>
+            <option value="selenium">Selenium</option>
+            <option value="cucumber">Cucumber</option>
+            <option value="testng">TestNG</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="getMultiSelect()">GET SELECTED</button>
+          <div class="result" id="dd-res2">Awaiting selection...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">DYNAMIC DROPDOWN</span><span class="card-id">ID: country-dd / state-dd</span></div>
+        <div class="card-body">
+          <label for="country-dd">Country:</label>
+          <select id="country-dd" onchange="loadStates(this.value)">
+            <option value="">-- Select Country --</option>
+            <option value="india">India</option>
+            <option value="usa">USA</option>
+            <option value="uk">UK</option>
+          </select>
+          <label for="state-dd">State / Region:</label>
+          <select id="state-dd" disabled onchange="showResult('dd-res3','State: '+this.value)">
+            <option value="">-- Select State --</option>
+          </select>
+          <div class="result" id="dd-res3">Select a country first</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">SELECT BY INDEX / VALUE / TEXT</span><span class="card-id">ID: select-practice</span></div>
+        <div class="card-body">
+          <label for="select-practice">Fruit Selector:</label>
+          <select id="select-practice" onchange="showResult('dd-res4','Value='+this.value+' | Index='+this.selectedIndex+' | Text='+this.options[this.selectedIndex].text)">
+            <option value="apple">Apple</option>
+            <option value="banana">Banana</option>
+            <option value="cherry">Cherry</option>
+            <option value="dragonfruit">Dragon Fruit</option>
+            <option value="elderberry">Elderberry</option>
+          </select>
+          <div class="btn-row">
+            <button class="btn btn-secondary btn-sm" onclick="selectByIndex('select-practice', 2)">INDEX 2</button>
+            <button class="btn btn-secondary btn-sm" onclick="selectByValue('select-practice','banana')">VALUE: banana</button>
+            <button class="btn btn-secondary btn-sm" onclick="document.getElementById('select-practice').selectedIndex=4; showResult('dd-res4','Selected by index: 4')">INDEX 4</button>
+          </div>
+          <div class="result" id="dd-res4">Interact with the dropdown</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CHECKBOXES ===== -->
+  <div id="checkboxes" class="section">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <div><div class="section-title">Checkboxes</div><div class="section-desc">// isSelected(), click(), select all, deselect //</div></div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="card-header"><span class="card-title">BASIC CHECKBOXES</span><span class="card-id">CLASS: basic-cb</span></div>
+        <div class="card-body">
+          <div class="check-group">
+            <label class="check-item"><input type="checkbox" id="cb1" class="basic-cb" value="selenium" onchange="updateCBResult()"> Selenium WebDriver</label>
+            <label class="check-item"><input type="checkbox" id="cb2" class="basic-cb" value="java" onchange="updateCBResult()"> Java</label>
+            <label class="check-item"><input type="checkbox" id="cb3" class="basic-cb" value="testng" onchange="updateCBResult()"> TestNG</label>
+            <label class="check-item"><input type="checkbox" id="cb4" class="basic-cb" value="cucumber" onchange="updateCBResult()"> Cucumber BDD</label>
+            <label class="check-item"><input type="checkbox" id="cb5" class="basic-cb" value="maven" onchange="updateCBResult()"> Maven</label>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary btn-sm" onclick="selectAllCB()">SELECT ALL</button>
+            <button class="btn btn-secondary btn-sm" onclick="deselectAllCB()">DESELECT ALL</button>
+          </div>
+          <div class="result" id="cb-res">None selected</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">PRE-SELECTED & DISABLED</span><span class="card-id">ID: cb-pre-*</span></div>
+        <div class="card-body">
+          <div class="check-group">
+            <label class="check-item"><input type="checkbox" id="cb-pre-1" checked> Pre-checked item</label>
+            <label class="check-item"><input type="checkbox" id="cb-pre-2" disabled> Disabled (unchecked)</label>
+            <label class="check-item"><input type="checkbox" id="cb-pre-3" checked disabled> Disabled (checked)</label>
+            <label class="check-item"><input type="checkbox" id="cb-pre-4"> Normal item</label>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="checkPreState()">CHECK STATES</button>
+          <div class="result" id="cb-res2">Click to inspect states</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">TOGGLE SWITCHES</span><span class="card-id">CLASS: toggle-input</span></div>
+        <div class="card-body">
+          <div class="toggle-row">
+            <label class="toggle"><input type="checkbox" class="toggle-input" id="tog1" onchange="updateToggleResult()"><span class="toggle-slider"></span></label>
+            <span class="toggle-label">Dark Mode</span>
+          </div>
+          <div class="toggle-row">
+            <label class="toggle"><input type="checkbox" class="toggle-input" id="tog2" onchange="updateToggleResult()"><span class="toggle-slider"></span></label>
+            <span class="toggle-label">Notifications</span>
+          </div>
+          <div class="toggle-row">
+            <label class="toggle"><input type="checkbox" class="toggle-input" id="tog3" checked onchange="updateToggleResult()"><span class="toggle-slider"></span></label>
+            <span class="toggle-label">Auto Save</span>
+          </div>
+          <div class="result" id="tog-res">Interact with toggles</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== RADIO ===== -->
+  <div id="radio" class="section">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <div><div class="section-title">Radio Buttons</div><div class="section-desc">// single selection, group validation, isSelected() //</div></div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="card-header"><span class="card-title">BASIC RADIO GROUP</span><span class="card-id">NAME: gender</span></div>
+        <div class="card-body">
+          <div class="radio-group">
+            <label class="radio-item"><input type="radio" name="gender" id="r-male" value="male" onchange="showResult('r-res1','Selected: Male')"> Male</label>
+            <label class="radio-item"><input type="radio" name="gender" id="r-female" value="female" onchange="showResult('r-res1','Selected: Female')"> Female</label>
+            <label class="radio-item"><input type="radio" name="gender" id="r-other" value="other" onchange="showResult('r-res1','Selected: Other')"> Other</label>
+            <label class="radio-item"><input type="radio" name="gender" id="r-prefer" value="prefer" onchange="showResult('r-res1','Selected: Prefer not to say')"> Prefer not to say</label>
+          </div>
+          <div class="result" id="r-res1">Awaiting selection...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">EXPERIENCE LEVEL</span><span class="card-id">NAME: experience</span></div>
+        <div class="card-body">
+          <div class="radio-group">
+            <label class="radio-item"><input type="radio" name="experience" id="r-fresh" value="fresher" onchange="showResult('r-res2', 'Level: Fresher')"> Fresher</label>
+            <label class="radio-item"><input type="radio" name="experience" id="r-junior" value="junior" onchange="showResult('r-res2', 'Level: Junior (1-3 yrs)')"> Junior (1-3 yrs)</label>
+            <label class="radio-item"><input type="radio" name="experience" id="r-mid" value="mid" onchange="showResult('r-res2', 'Level: Mid-Level (3-6 yrs)')"> Mid-Level (3-6 yrs)</label>
+            <label class="radio-item"><input type="radio" name="experience" id="r-senior" value="senior" onchange="showResult('r-res2', 'Level: Senior (6+ yrs)')"> Senior (6+ yrs)</label>
+          </div>
+          <div class="result" id="r-res2">Awaiting selection...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">PRE-SELECTED & DISABLED</span><span class="card-id">NAME: plan</span></div>
+        <div class="card-body">
+          <div class="radio-group">
+            <label class="radio-item"><input type="radio" name="plan" value="free" checked> Free Plan (pre-selected)</label>
+            <label class="radio-item"><input type="radio" name="plan" value="basic"> Basic Plan</label>
+            <label class="radio-item"><input type="radio" name="plan" value="pro" disabled> Pro Plan (disabled)</label>
+            <label class="radio-item"><input type="radio" name="plan" value="enterprise"> Enterprise</label>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="checkRadioState()">CHECK STATE</button>
+          <div class="result" id="r-res3">Click to inspect</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== DATE & TIME ===== -->
+  <div id="datepicker" class="section">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <div><div class="section-title">Date & Time Pickers</div><div class="section-desc">// sendKeys(), clear(), getAttribute("value") //</div></div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="card-header"><span class="card-title">DATE PICKER</span><span class="card-id">ID: date-input</span></div>
+        <div class="card-body">
+          <label for="date-input">Select Date:</label>
+          <input type="date" id="date-input" onchange="showResult('dt-res1','Date: '+this.value)">
+          <div class="btn-row">
+            <button class="btn btn-secondary btn-sm" onclick="setToday()">SET TODAY</button>
+            <button class="btn btn-secondary btn-sm" onclick="document.getElementById('date-input').value=''; showResult('dt-res1','Cleared')">CLEAR</button>
+          </div>
+          <div class="result" id="dt-res1">Awaiting input...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">TIME PICKER</span><span class="card-id">ID: time-input</span></div>
+        <div class="card-body">
+          <label for="time-input">Select Time:</label>
+          <input type="time" id="time-input" onchange="showResult('dt-res2','Time: '+this.value)">
+          <div class="result" id="dt-res2">Awaiting input...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">DATE-TIME LOCAL</span><span class="card-id">ID: datetime-input</span></div>
+        <div class="card-body">
+          <label for="datetime-input">Date & Time:</label>
+          <input type="datetime-local" id="datetime-input" onchange="showResult('dt-res3','DateTime: '+this.value)">
+          <div class="result" id="dt-res3">Awaiting input...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">MONTH & WEEK</span><span class="card-id">ID: month-input / week-input</span></div>
+        <div class="card-body">
+          <label for="month-input">Month:</label>
+          <input type="month" id="month-input" onchange="showResult('dt-res4','Month: '+this.value)">
+          <label for="week-input">Week:</label>
+          <input type="week" id="week-input" onchange="showResult('dt-res4','Week: '+this.value)">
+          <div class="result" id="dt-res4">Awaiting input...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">DATE RANGE</span><span class="card-id">ID: start-date / end-date</span></div>
+        <div class="card-body">
+          <label for="start-date">Start Date:</label>
+          <input type="date" id="start-date" onchange="validateDateRange()">
+          <label for="end-date">End Date:</label>
+          <input type="date" id="end-date" onchange="validateDateRange()">
+          <div class="result" id="dt-res5">Select date range</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== INPUTS ===== -->
+  <div id="inputs" class="section">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <div><div class="section-title">Input Fields</div><div class="section-desc">// sendKeys, clear, getAttribute, validation //</div></div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="card-header"><span class="card-title">TEXT INPUTS</span><span class="card-id">ID: txt-name / txt-email</span></div>
+        <div class="card-body">
+          <label for="txt-name">Full Name:</label>
+          <input type="text" id="txt-name" placeholder="Enter your name" oninput="showResult('inp-res1','Name: '+this.value)">
+          <label for="txt-email">Email:</label>
+          <input type="email" id="txt-email" placeholder="test@example.com" oninput="showResult('inp-res1','Email: '+this.value)">
+          <label for="txt-pass">Password:</label>
+          <input type="password" id="txt-pass" placeholder="Enter password">
+          <div class="result" id="inp-res1">Type to see value</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">NUMBER & RANGE</span><span class="card-id">ID: num-input / range-input</span></div>
+        <div class="card-body">
+          <label for="num-input">Number (1-100):</label>
+          <input type="number" id="num-input" min="1" max="100" value="50" oninput="showResult('inp-res2','Number: '+this.value)">
+          <label for="range-input">Slider: <span id="range-val">50</span></label>
+          <input type="range" id="range-input" min="0" max="100" value="50" oninput="document.getElementById('range-val').textContent=this.value; showResult('inp-res2','Slider: '+this.value)">
+          <progress id="range-progress" value="50" max="100"></progress>
+          <div class="result" id="inp-res2">Interact with inputs</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">TEXTAREA</span><span class="card-id">ID: textarea-input</span></div>
+        <div class="card-body">
+          <label for="textarea-input">Message:</label>
+          <textarea id="textarea-input" placeholder="Type your message here..." oninput="showResult('inp-res3','Chars: '+this.value.length+' | Text: '+this.value.substring(0,40))"></textarea>
+          <div class="btn-row">
+            <button class="btn btn-secondary btn-sm" onclick="document.getElementById('textarea-input').value=''; showResult('inp-res3','Cleared')">CLEAR</button>
+            <button class="btn btn-secondary btn-sm" onclick="document.getElementById('textarea-input').value='Automated text by Selenium'; showResult('inp-res3','Auto-filled')">AUTO FILL</button>
+          </div>
+          <div class="result" id="inp-res3">Awaiting input...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">SPECIAL STATES</span><span class="card-id">ID: readonly-input / disabled-input</span></div>
+        <div class="card-body">
+          <label for="readonly-input">Read Only:</label>
+          <input type="text" id="readonly-input" value="Cannot be edited" readonly>
+          <label for="disabled-input">Disabled:</label>
+          <input type="text" id="disabled-input" value="This is disabled" disabled>
+          <label for="hidden-input">Hidden Field (value exists):</label>
+          <input type="hidden" id="hidden-input" value="secret-token-12345">
+          <button class="btn btn-secondary btn-sm" onclick="showResult('inp-res4','Hidden value: '+document.getElementById('hidden-input').value)">GET HIDDEN VALUE</button>
+          <div class="result" id="inp-res4">Check element states</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">COLOR PICKER</span><span class="card-id">ID: color-input</span></div>
+        <div class="card-body">
+          <label for="color-input">Pick a color:</label>
+          <input type="color" id="color-input" value="#00d4ff" onchange="updateColor(this.value)">
+          <div class="color-preview" id="color-preview" style="background:#00d4ff"></div>
+          <div class="result" id="inp-res5">Current: #00d4ff</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">FORM VALIDATION</span><span class="card-id">ID: val-form</span></div>
+        <div class="card-body">
+          <label for="val-name">Name (required):</label>
+          <input type="text" id="val-name" placeholder="Required field">
+          <label for="val-phone">Phone (10 digits):</label>
+          <input type="text" id="val-phone" placeholder="e.g. 9876543210" maxlength="10">
+          <label for="val-url">URL:</label>
+          <input type="url" id="val-url" placeholder="https://example.com">
+          <button class="btn btn-primary btn-sm" onclick="validateForm()">VALIDATE</button>
+          <div class="result" id="val-res">Fill form and validate</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ALERTS ===== -->
+  <div id="alerts" class="section">
+    <div class="section-header">
+      <span class="section-num">06</span>
+      <div><div class="section-title">Alerts, Popups & Modals</div><div class="section-desc">// alert(), confirm(), prompt(), driver.switchTo().alert() //</div></div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="card-header"><span class="card-title">BROWSER ALERT</span><span class="card-id">JS: window.alert()</span></div>
+        <div class="card-body">
+          <div class="alert-demo-area">Click button to trigger a browser alert box</div>
+          <div class="btn-row">
+            <button class="btn btn-warn" id="btn-alert" onclick="triggerAlert()">TRIGGER ALERT</button>
+          </div>
+          <div class="result" id="alert-res1">Awaiting interaction...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">BROWSER CONFIRM</span><span class="card-id">JS: window.confirm()</span></div>
+        <div class="card-body">
+          <div class="alert-demo-area">Click button to trigger a confirm dialog (OK/Cancel)</div>
+          <div class="btn-row">
+            <button class="btn btn-warn" id="btn-confirm" onclick="triggerConfirm()">TRIGGER CONFIRM</button>
+          </div>
+          <div class="result" id="alert-res2">Awaiting interaction...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">BROWSER PROMPT</span><span class="card-id">JS: window.prompt()</span></div>
+        <div class="card-body">
+          <div class="alert-demo-area">Click button to trigger a prompt where user types input</div>
+          <div class="btn-row">
+            <button class="btn btn-warn" id="btn-prompt" onclick="triggerPrompt()">TRIGGER PROMPT</button>
+          </div>
+          <div class="result" id="alert-res3">Awaiting interaction...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">CUSTOM MODAL</span><span class="card-id">ID: modalOverlay</span></div>
+        <div class="card-body">
+          <div class="alert-demo-area">A CSS modal that appears over the page</div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-open-modal" onclick="openModal()">OPEN MODAL</button>
+          </div>
+          <div class="result" id="alert-res4">Awaiting modal interaction...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">DELAYED ALERT</span><span class="card-id">ID: btn-delayed-alert</span></div>
+        <div class="card-body">
+          <div class="alert-demo-area">Alert appears after 3 seconds — practice Explicit Wait</div>
+          <div class="btn-row">
+            <button class="btn btn-warn" id="btn-delayed-alert" onclick="delayedAlert()">TRIGGER (3s delay)</button>
+          </div>
+          <div class="result" id="alert-res5">Waiting...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TABLES ===== -->
+  <div id="tables" class="section">
+    <div class="section-header">
+      <span class="section-num">07</span>
+      <div><div class="section-title">Web Tables</div><div class="section-desc">// findElements, row/cell iteration, sorting, pagination //</div></div>
+    </div>
+    <div class="grid">
+      <div class="card" style="grid-column: 1 / -1">
+        <div class="card-header"><span class="card-title">STATIC TABLE</span><span class="card-id">ID: static-table</span></div>
+        <div class="card-body">
+          <div class="btn-row" style="margin-bottom:1rem">
+            <button class="btn btn-secondary btn-sm" onclick="countRows()">COUNT ROWS</button>
+            <button class="btn btn-secondary btn-sm" onclick="getCell(1,2)">GET CELL [1][2]</button>
+            <button class="btn btn-secondary btn-sm" onclick="highlightRow(2)">HIGHLIGHT ROW 2</button>
+            <button class="btn btn-secondary btn-sm" onclick="getColumnData(1)">GET COL 1 DATA</button>
+          </div>
+          <table class="data-table" id="static-table">
+            <thead>
+              <tr><th>#</th><th>Name</th><th>Role</th><th>Framework</th><th>Experience</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>Aarav Sharma</td><td>SDET</td><td>Selenium+Java</td><td>3 yrs</td><td>Active</td></tr>
+              <tr><td>2</td><td>Priya Nair</td><td>QA Lead</td><td>Cypress</td><td>6 yrs</td><td>Active</td></tr>
+              <tr><td>3</td><td>Rohit Verma</td><td>Automation Eng</td><td>PlayWright</td><td>2 yrs</td><td>Inactive</td></tr>
+              <tr><td>4</td><td>Sneha Patel</td><td>QA Analyst</td><td>Selenium+Python</td><td>4 yrs</td><td>Active</td></tr>
+              <tr><td>5</td><td>Karan Mehta</td><td>SDET-II</td><td>Appium</td><td>5 yrs</td><td>Active</td></tr>
+            </tbody>
+          </table>
+          <div class="result" id="table-res">Interact with the table</div>
+        </div>
+      </div>
+
+      <div class="card" style="grid-column: 1 / -1">
+        <div class="card-header"><span class="card-title">DYNAMIC TABLE WITH PAGINATION</span><span class="card-id">ID: dynamic-table</span></div>
+        <div class="card-body">
+          <table class="data-table" id="dynamic-table">
+            <thead><tr><th>ID</th><th>Product</th><th>Category</th><th>Price</th><th>Action</th></tr></thead>
+            <tbody id="table-body"></tbody>
+          </table>
+          <div style="display:flex;gap:.5rem;align-items:center;margin-top:.5rem;font-family:'Share Tech Mono',monospace;font-size:.78rem;color:var(--text-dim)">
+            <button class="btn btn-secondary btn-sm" id="prev-page" onclick="changePage(-1)">◀ PREV</button>
+            <span id="page-info">Page 1 of 3</span>
+            <button class="btn btn-secondary btn-sm" id="next-page" onclick="changePage(1)">NEXT ▶</button>
+          </div>
+          <div class="result" id="table-res2">Navigate pages</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== FRAMES ===== -->
+  <div id="frames" class="section">
+    <div class="section-header">
+      <span class="section-num">08</span>
+      <div><div class="section-title">Frames & iFrames</div><div class="section-desc">// switchTo().frame(), switchTo().parentFrame(), switchTo().defaultContent() //</div></div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="card-header"><span class="card-title">IFRAME BY ID</span><span class="card-id">ID: iframe-one</span></div>
+        <div class="card-body">
+          <div class="frame-box">
+            <div class="frame-label">// FRAME: iframe-one //</div>
+            <iframe id="iframe-one" srcdoc="<html><body style='background:#0f1729;color:#00d4ff;font-family:monospace;padding:20px'><h3 style='color:#39ff14'>FRAME #1</h3><p>This is iFrame content!</p><input type='text' id='frame-input' placeholder='Type inside frame' style='background:#0a0e1a;border:1px solid #1e3a5f;color:#c8d8f0;padding:6px;border-radius:4px;width:80%'/><button id='frame-btn' onclick='document.getElementById(\"frame-res\").textContent=\"Clicked!\"' style='background:#00d4ff;border:none;padding:6px 14px;margin-left:8px;cursor:pointer;font-weight:bold;border-radius:4px'>CLICK</button><p id='frame-res' style='color:#ff6b35'></p></body></html>"></iframe>
+          </div>
+          <div class="result" id="frame-res1">Practice: driver.switchTo().frame("iframe-one")</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">IFRAME BY INDEX</span><span class="card-id">INDEX: 0, 1</span></div>
+        <div class="card-body">
+          <div class="frame-box" style="margin-bottom:.8rem">
+            <div class="frame-label">// Frame Index 0 //</div>
+            <iframe srcdoc="<html><body style='background:#0f1729;color:#c8d8f0;font-family:monospace;padding:15px'><b style='color:#ff6b35'>FRAME INDEX 0</b><br><br><select id='frame-select' style='background:#0a0e1a;color:#00d4ff;border:1px solid #1e3a5f;padding:4px'><option>Option A</option><option>Option B</option><option>Option C</option></select></body></html>"></iframe>
+          </div>
+          <div class="frame-box">
+            <div class="frame-label">// Frame Index 1 //</div>
+            <iframe srcdoc="<html><body style='background:#0f1729;color:#c8d8f0;font-family:monospace;padding:15px'><b style='color:#39ff14'>FRAME INDEX 1</b><br><br><input type='checkbox' id='frame-cb'/> Check me inside frame<br><br><button id='frame-idx-btn' style='background:#39ff14;border:none;padding:5px 12px;cursor:pointer;font-weight:bold;border-radius:4px'>FRAME BTN</button></body></html>"></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== DRAG & DROP ===== -->
+  <div id="dragdrop" class="section">
+    <div class="section-header">
+      <span class="section-num">09</span>
+      <div><div class="section-title">Drag & Drop</div><div class="section-desc">// Actions class: dragAndDrop(), dragAndDropBy() //</div></div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="card-header"><span class="card-title">DRAG ITEMS TO TARGET</span><span class="card-id">CLASS: drag-item / drop-target</span></div>
+        <div class="card-body">
+          <div class="drag-zone">
+            <div class="drop-target" id="source-zone" ondragover="event.preventDefault(); this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="handleDrop(event,'source-zone')">
+              <div class="drop-label">// SOURCE ZONE //</div>
+              <div class="drag-item" draggable="true" id="drag1" ondragstart="dragStart(event,'drag1')">SELENIUM</div>
+              <div class="drag-item" draggable="true" id="drag2" ondragstart="dragStart(event,'drag2')">JAVA</div>
+              <div class="drag-item" draggable="true" id="drag3" ondragstart="dragStart(event,'drag3')">TESTNG</div>
+              <div class="drag-item" draggable="true" id="drag4" ondragstart="dragStart(event,'drag4')">MAVEN</div>
+            </div>
+            <div class="drop-target" id="target-zone" ondragover="event.preventDefault(); this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="handleDrop(event,'target-zone')">
+              <div class="drop-label">// DROP ZONE //</div>
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="resetDrag()">RESET</button>
+          <div class="result" id="drag-res">Drag items to the drop zone</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">SORTABLE LIST</span><span class="card-id">ID: sortable-list</span></div>
+        <div class="card-body">
+          <div id="sortable-list" style="display:flex;flex-direction:column;gap:.5rem">
+            <div class="drag-item" draggable="true" style="display:block;cursor:grab" ondragstart="sortStart(event,this)" ondragover="sortOver(event,this)" ondrop="sortDrop(event,this)">① Item One</div>
+            <div class="drag-item" draggable="true" style="display:block;cursor:grab" ondragstart="sortStart(event,this)" ondragover="sortOver(event,this)" ondrop="sortDrop(event,this)">② Item Two</div>
+            <div class="drag-item" draggable="true" style="display:block;cursor:grab" ondragstart="sortStart(event,this)" ondragover="sortOver(event,this)" ondrop="sortDrop(event,this)">③ Item Three</div>
+            <div class="drag-item" draggable="true" style="display:block;cursor:grab" ondragstart="sortStart(event,this)" ondragover="sortOver(event,this)" ondrop="sortDrop(event,this)">④ Item Four</div>
+          </div>
+          <div class="result" id="sort-res" style="margin-top:1rem">Drag to reorder</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== FILE UPLOAD ===== -->
+  <div id="files" class="section">
+    <div class="section-header">
+      <span class="section-num">10</span>
+      <div><div class="section-title">File Upload</div><div class="section-desc">// sendKeys(filePath) on file input, multiple upload //</div></div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="card-header"><span class="card-title">SINGLE FILE UPLOAD</span><span class="card-id">ID: file-single</span></div>
+        <div class="card-body">
+          <label class="file-drop" for="file-single">
+            <div class="file-drop-icon">📁</div>
+            <div class="file-drop-text">CLICK OR DROP FILE HERE</div>
+            <input type="file" id="file-single" onchange="showFileInfo('file-single','file-res1')">
+          </label>
+          <div class="result" id="file-res1">No file selected</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">MULTIPLE FILE UPLOAD</span><span class="card-id">ID: file-multi</span></div>
+        <div class="card-body">
+          <label class="file-drop" for="file-multi">
+            <div class="file-drop-icon">📂</div>
+            <div class="file-drop-text">CLICK TO UPLOAD MULTIPLE FILES</div>
+            <input type="file" id="file-multi" multiple onchange="showMultiFileInfo()">
+          </label>
+          <div class="result" id="file-res2">No files selected</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">ACCEPT SPECIFIC TYPES</span><span class="card-id">ID: file-image / file-pdf</span></div>
+        <div class="card-body">
+          <label for="file-image">Images only (.png, .jpg):</label>
+          <input type="file" id="file-image" accept="image/*" onchange="showFileInfo('file-image','file-res3')">
+          <label for="file-pdf">PDF only:</label>
+          <input type="file" id="file-pdf" accept=".pdf" onchange="showFileInfo('file-pdf','file-res3')">
+          <div class="result" id="file-res3">Select files above</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== WAITS ===== -->
+  <div id="waits" class="section">
+    <div class="section-header">
+      <span class="section-num">11</span>
+      <div><div class="section-title">Waits & Synchronization</div><div class="section-desc">// ImplicitWait, ExplicitWait, FluentWait, WebDriverWait //</div></div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="card-header"><span class="card-title">ELEMENT VISIBLE AFTER DELAY</span><span class="card-id">ID: delayed-element</span></div>
+        <div class="card-body">
+          <p style="font-size:.85rem;color:var(--text-dim);margin-bottom:1rem">Click button → element appears after 3 seconds. Practice ExpectedConditions.visibilityOf()</p>
+          <div class="wait-demo">
+            <button class="btn btn-primary btn-sm" onclick="showDelayed()">TRIGGER</button>
+            <div class="spinner" id="spinner1"></div>
+          </div>
+          <div id="delayed-element" style="display:none" class="dynamic-item">✅ I appeared after 3 seconds! ID: delayed-element</div>
+          <div class="result" id="wait-res1">Click Trigger to start</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">ELEMENT BECOMES CLICKABLE</span><span class="card-id">ID: delayed-btn</span></div>
+        <div class="card-body">
+          <p style="font-size:.85rem;color:var(--text-dim);margin-bottom:1rem">Button is disabled → becomes enabled after 4 seconds. Practice elementToBeClickable()</p>
+          <button class="btn btn-success btn-sm" id="delayed-btn" disabled onclick="showResult('wait-res2','Button clicked successfully!')">DISABLED BUTTON</button>
+          <br><br>
+          <button class="btn btn-secondary btn-sm" onclick="enableButton()">START (enable after 4s)</button>
+          <div class="result" id="wait-res2">Button is currently disabled</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">PAGE LOADER SIMULATION</span><span class="card-id">ID: loading-indicator</span></div>
+        <div class="card-body">
+          <p style="font-size:.85rem;color:var(--text-dim);margin-bottom:1rem">Simulates a loading state. Wait for loader to disappear.</p>
+          <div id="loading-indicator" class="result warn" style="display:none">⏳ Loading... Please wait</div>
+          <div id="loaded-content" style="display:none" class="result success">✅ Content fully loaded!</div>
+          <br>
+          <button class="btn btn-warn btn-sm" onclick="simulateLoad()">SIMULATE PAGE LOAD</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">AJAX RESPONSE WAIT</span><span class="card-id">ID: ajax-result</span></div>
+        <div class="card-body">
+          <p style="font-size:.85rem;color:var(--text-dim);margin-bottom:1rem">Simulate AJAX call — wait for result to appear</p>
+          <div class="wait-demo">
+            <button class="btn btn-primary btn-sm" onclick="fakeAjax()">SEND AJAX</button>
+            <div class="spinner" id="spinner2"></div>
+          </div>
+          <div id="ajax-result" class="result">Awaiting AJAX response...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MOUSE EVENTS ===== -->
+  <div id="mouse" class="section">
+    <div class="section-header">
+      <span class="section-num">12</span>
+      <div><div class="section-title">Mouse Events</div><div class="section-desc">// Actions: click, doubleClick, rightClick, hover, moveToElement //</div></div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="card-header"><span class="card-title">CLICK EVENTS</span><span class="card-id">ID: click-area</span></div>
+        <div class="card-body">
+          <div class="mouse-pad" id="click-area" onclick="showResult('mouse-res1','Single Click @ '+event.offsetX+','+event.offsetY)" ondblclick="showResult('mouse-res1','Double Click! @ '+event.offsetX+','+event.offsetY)" oncontextmenu="event.preventDefault(); showResult('mouse-res1','Right Click @ '+event.offsetX+','+event.offsetY)">
+            LEFT / DOUBLE / RIGHT CLICK HERE
+          </div>
+          <div class="result" id="mouse-res1">Click in the pad above</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">HOVER & TOOLTIP</span><span class="card-id">CLASS: tooltip-wrap</span></div>
+        <div class="card-body">
+          <p style="font-size:.85rem;color:var(--text-dim);margin-bottom:1.5rem">Hover over elements to see tooltips — practice moveToElement()</p>
+          <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1rem">
+            <div class="tooltip-wrap">
+              <button class="btn btn-primary" onmouseenter="showResult('mouse-res2','Hovered: INFO button')" onmouseleave="showResult('mouse-res2','Mouse left')">INFO</button>
+              <span class="tooltip-text">Information tooltip</span>
+            </div>
+            <div class="tooltip-wrap">
+              <button class="btn btn-danger" onmouseenter="showResult('mouse-res2','Hovered: DELETE button')" onmouseleave="showResult('mouse-res2','Mouse left')">DELETE</button>
+              <span class="tooltip-text">Permanently delete</span>
+            </div>
+            <div class="tooltip-wrap">
+              <button class="btn btn-success" onmouseenter="showResult('mouse-res2','Hovered: SAVE button')" onmouseleave="showResult('mouse-res2','Mouse left')">SAVE</button>
+              <span class="tooltip-text">Save your work</span>
+            </div>
+          </div>
+          <div class="result" id="mouse-res2">Hover over buttons</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">HOVER MENU (DROPDOWN)</span><span class="card-id">ID: hover-menu</span></div>
+        <div class="card-body">
+          <p style="font-size:.85rem;color:var(--text-dim);margin-bottom:1rem">Hover to reveal menu items</p>
+          <div id="hover-menu" style="position:relative;display:inline-block">
+            <button class="btn btn-primary" id="hover-trigger">HOVER ME ▼</button>
+            <div id="hover-dropdown" style="display:none;position:absolute;top:100%;left:0;background:var(--card);border:1px solid var(--accent);border-radius:4px;z-index:50;min-width:160px">
+              <div class="hover-item" id="hm-1" style="padding:.6rem 1rem;font-family:Share Tech Mono,monospace;font-size:.78rem;cursor:pointer;color:var(--text);border-bottom:1px solid var(--border)" onmousedown="showResult('mouse-res3','Clicked: Profile')" onmouseover="this.style.color='var(--accent)'">👤 Profile</div>
+              <div class="hover-item" id="hm-2" style="padding:.6rem 1rem;font-family:Share Tech Mono,monospace;font-size:.78rem;cursor:pointer;color:var(--text);border-bottom:1px solid var(--border)" onmousedown="showResult('mouse-res3','Clicked: Settings')" onmouseover="this.style.color='var(--accent)'">⚙️ Settings</div>
+              <div class="hover-item" id="hm-3" style="padding:.6rem 1rem;font-family:Share Tech Mono,monospace;font-size:.78rem;cursor:pointer;color:var(--text)" onmousedown="showResult('mouse-res3','Clicked: Logout')" onmouseover="this.style.color='#ff3b3b'">🚪 Logout</div>
+            </div>
+          </div>
+          <div class="result" id="mouse-res3" style="margin-top:1rem">Hover over the button</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== KEYBOARD ===== -->
+  <div id="keyboard" class="section">
+    <div class="section-header">
+      <span class="section-num">13</span>
+      <div><div class="section-title">Keyboard Actions</div><div class="section-desc">// sendKeys(Keys.ENTER), Keys.CONTROL, keyDown(), keyUp() //</div></div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="card-header"><span class="card-title">KEY PRESS DETECTOR</span><span class="card-id">ID: key-input</span></div>
+        <div class="card-body">
+          <label for="key-input">Click here and press any key:</label>
+          <input type="text" id="key-input" placeholder="Focus here and type..." onkeydown="detectKey(event)" autocomplete="off">
+          <div class="key-display" id="key-display">—</div>
+          <div class="result" id="key-res">Waiting for keypress...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">KEYBOARD SHORTCUTS</span><span class="card-id">ID: shortcut-input</span></div>
+        <div class="card-body">
+          <label for="shortcut-input">Test keyboard shortcuts (Ctrl+A, Ctrl+C, etc.):</label>
+          <textarea id="shortcut-input" style="height:80px" placeholder="Type or paste text here..." onkeydown="detectShortcut(event)"></textarea>
+          <div class="result" id="shortcut-res">Try Ctrl+A, Ctrl+C, Enter, Tab, Escape...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">ENTER KEY SUBMIT</span><span class="card-id">ID: enter-input</span></div>
+        <div class="card-body">
+          <label for="enter-input">Press ENTER to submit:</label>
+          <input type="text" id="enter-input" placeholder="Type and press Enter" onkeydown="if(event.key==='Enter'){showResult('enter-res','Submitted: '+this.value,'success')}">
+          <div class="result" id="enter-res">Awaiting Enter key...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== DYNAMIC ELEMENTS ===== -->
+  <div id="dynamic" class="section">
+    <div class="section-header">
+      <span class="section-num">14</span>
+      <div><div class="section-title">Dynamic Elements</div><div class="section-desc">// staleElementException, re-fetch elements, dynamic IDs //</div></div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="card-header"><span class="card-title">APPEAR & DISAPPEAR</span><span class="card-id">ID: appear-btn / vanish-btn</span></div>
+        <div class="card-body">
+          <div class="btn-row">
+            <button class="btn btn-success btn-sm" id="appear-btn" onclick="addDynamicElement()">ADD ELEMENT</button>
+            <button class="btn btn-danger btn-sm" id="vanish-btn" onclick="removeDynamicElement()">REMOVE LAST</button>
+          </div>
+          <div id="dynamic-container" style="margin-top:.8rem"></div>
+          <div class="result" id="dyn-res">No dynamic elements</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">RANDOM ID ELEMENTS</span><span class="card-id">CLASS: random-el (stable)</span></div>
+        <div class="card-body">
+          <p style="font-size:.85rem;color:var(--text-dim);margin-bottom:1rem">Elements regenerate with new random IDs each time. Use class/name instead.</p>
+          <div id="random-container"></div>
+          <button class="btn btn-warn btn-sm" onclick="regenerateRandomElements()">REGENERATE</button>
+          <div class="result" id="dyn-res2">Click regenerate</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">STALE ELEMENT DEMO</span><span class="card-id">ID: stale-target</span></div>
+        <div class="card-body">
+          <p style="font-size:.85rem;color:var(--text-dim);margin-bottom:1rem">Element gets re-rendered (same ID) simulating StaleElementReferenceException</p>
+          <div id="stale-target" class="dynamic-item">This element will be refreshed</div>
+          <div class="btn-row" style="margin-top:.8rem">
+            <button class="btn btn-warn btn-sm" onclick="refreshStaleElement()">REFRESH DOM</button>
+          </div>
+          <div class="result" id="dyn-res3">Click Refresh DOM</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== WINDOWS & TABS ===== -->
+  <div id="windows" class="section">
+    <div class="section-header">
+      <span class="section-num">15</span>
+      <div><div class="section-title">Windows & Tabs</div><div class="section-desc">// getWindowHandles(), switchTo().window(), close() //</div></div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="card-header"><span class="card-title">OPEN NEW TAB / WINDOW</span><span class="card-id">ID: btn-new-tab / btn-new-win</span></div>
+        <div class="card-body">
+          <p style="font-size:.85rem;color:var(--text-dim);margin-bottom:1rem">Opens new browser window/tab for handle switching practice</p>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-new-tab" onclick="openNewTab()">OPEN NEW TAB</button>
+            <button class="btn btn-secondary" id="btn-new-win" onclick="openNewWindow()">OPEN NEW WINDOW</button>
+          </div>
+          <div class="result" id="win-res1">Current handle: <span id="curr-handle" style="color:var(--accent3)">main</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">WINDOW HANDLE INFO</span><span class="card-id">JS: window.name</span></div>
+        <div class="card-body">
+          <p style="font-size:.85rem;color:var(--text-dim);margin-bottom:1rem">Information about the current window</p>
+          <button class="btn btn-secondary btn-sm" onclick="getWindowInfo()">GET WINDOW INFO</button>
+          <div class="result" id="win-res2">Click to get info</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MISC ===== -->
+  <div id="misc" class="section">
+    <div class="section-header">
+      <span class="section-num">16</span>
+      <div><div class="section-title">Miscellaneous</div><div class="section-desc">// scroll, links, images, hidden elements, cookies //</div></div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="card-header"><span class="card-title">SCROLL PRACTICE</span><span class="card-id">ID: scroll-box</span></div>
+        <div class="card-body">
+          <div class="scroll-box" id="scroll-box" onscroll="showResult('misc-res1','ScrollTop: '+this.scrollTop+' | ScrollLeft: '+this.scrollLeft)">
+            Line 1: Scroll me!<br>Line 2: Keep going...<br>Line 3: Almost there<br>
+            Line 4: More content<br>Line 5: Still scrolling<br>Line 6: Nearly done<br>
+            Line 7: A bit more<br>Line 8: Getting closer<br>Line 9: Last few<br>
+            Line 10: Almost at bottom<br>Line 11: One more<br>Line 12: BOTTOM REACHED ✓
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-secondary btn-sm" onclick="document.getElementById('scroll-box').scrollTop=0; showResult('misc-res1','Scrolled to top')">SCROLL TOP</button>
+            <button class="btn btn-secondary btn-sm" onclick="document.getElementById('scroll-box').scrollTop=9999; showResult('misc-res1','Scrolled to bottom')">SCROLL BOTTOM</button>
+          </div>
+          <div class="result" id="misc-res1">Scroll the box</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">LINKS</span><span class="card-id">CLASS: test-link</span></div>
+        <div class="card-body">
+          <p style="font-size:.85rem;color:var(--text-dim);margin-bottom:1rem">Practice findElement(By.linkText()) and partialLinkText()</p>
+          <div style="display:flex;flex-direction:column;gap:.6rem">
+            <a href="#" class="test-link" id="link-home" onclick="event.preventDefault(); showResult('misc-res2','Clicked: Home Page link')" style="color:var(--accent);font-family:Share Tech Mono,monospace;font-size:.85rem">Home Page</a>
+            <a href="#" class="test-link" id="link-about" onclick="event.preventDefault(); showResult('misc-res2','Clicked: About Us link')" style="color:var(--accent);font-family:Share Tech Mono,monospace;font-size:.85rem">About Us</a>
+            <a href="#" class="test-link" id="link-contact" onclick="event.preventDefault(); showResult('misc-res2','Clicked: Contact Support link')" style="color:var(--accent);font-family:Share Tech Mono,monospace;font-size:.85rem">Contact Support Team</a>
+            <a href="#" class="test-link" id="link-docs" onclick="event.preventDefault(); showResult('misc-res2','Clicked: Documentation link')" style="color:var(--accent);font-family:Share Tech Mono,monospace;font-size:.85rem">Documentation</a>
+          </div>
+          <div class="result" id="misc-res2">Click a link</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">PAGE TITLE & URL</span><span class="card-id">JS: document.title</span></div>
+        <div class="card-body">
+          <div class="btn-row">
+            <button class="btn btn-secondary btn-sm" onclick="showResult('misc-res3','Title: '+document.title)">GET TITLE</button>
+            <button class="btn btn-secondary btn-sm" onclick="showResult('misc-res3','URL: '+window.location.href)">GET URL</button>
+          </div>
+          <div class="result" id="misc-res3">Click to get page info</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">HIDDEN ELEMENTS</span><span class="card-id">ID: hidden-text / invisible-text</span></div>
+        <div class="card-body">
+          <div id="hidden-text" style="display:none">This element has display:none — hidden-text</div>
+          <div id="invisible-text" style="visibility:hidden;color:var(--text-dim);font-family:Share Tech Mono,monospace;font-size:.8rem">This is visibility:hidden — invisible-text</div>
+          <p style="font-size:.85rem;color:var(--text-dim);margin-bottom:1rem">Toggle element visibility</p>
+          <div class="btn-row">
+            <button class="btn btn-secondary btn-sm" onclick="toggleHidden()">TOGGLE DISPLAY:NONE</button>
+            <button class="btn btn-secondary btn-sm" onclick="toggleVisibility()">TOGGLE VISIBILITY</button>
+          </div>
+          <div class="result" id="misc-res4">Click buttons above</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Built with ❤️ by <span>Automation with Kushal</span> &nbsp;|&nbsp; Selenium Practice Lab &nbsp;|&nbsp; All topics covered
+</footer>
+
+<script>
+// ===== UTILITIES =====
+function showResult(id, msg, type='') {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = '> ' + msg;
+  el.className = 'result ' + type;
+}
+
+function showTab(name, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ===== DROPDOWNS =====
+function getMultiSelect() {
+  const sel = document.getElementById('multi-select');
+  const vals = Array.from(sel.selectedOptions).map(o => o.text);
+  showResult('dd-res2', vals.length ? 'Selected: ' + vals.join(', ') : 'Nothing selected');
+}
+
+const stateData = {
+  india: ['Maharashtra','Delhi','Karnataka','Tamil Nadu','Gujarat'],
+  usa: ['California','Texas','New York','Florida','Washington'],
+  uk: ['England','Scotland','Wales','Northern Ireland']
+};
+
+function loadStates(country) {
+  const sd = document.getElementById('state-dd');
+  sd.innerHTML = '<option value="">-- Select State --</option>';
+  if (country && stateData[country]) {
+    stateData[country].forEach(s => { const o = new Option(s, s.toLowerCase().replace(/ /g,'_')); sd.appendChild(o); });
+    sd.disabled = false;
+    showResult('dd-res3', 'Select a state for ' + country);
+  } else {
+    sd.disabled = true;
+    showResult('dd-res3', 'Select a country first');
+  }
+}
+
+function selectByIndex(id, idx) {
+  const s = document.getElementById(id);
+  s.selectedIndex = idx;
+  showResult('dd-res4', 'Selected by Index ' + idx + ': ' + s.options[idx].text);
+}
+
+function selectByValue(id, val) {
+  const s = document.getElementById(id);
+  s.value = val;
+  showResult('dd-res4', 'Selected by Value "' + val + '": ' + s.options[s.selectedIndex].text);
+}
+
+// ===== CHECKBOXES =====
+function updateCBResult() {
+  const checked = Array.from(document.querySelectorAll('.basic-cb:checked')).map(c => c.value);
+  showResult('cb-res', checked.length ? 'Checked: ' + checked.join(', ') : 'None selected');
+}
+
+function selectAllCB() {
+  document.querySelectorAll('.basic-cb').forEach(c => c.checked = true);
+  updateCBResult();
+}
+
+function deselectAllCB() {
+  document.querySelectorAll('.basic-cb').forEach(c => c.checked = false);
+  updateCBResult();
+}
+
+function checkPreState() {
+  const states = ['cb-pre-1','cb-pre-2','cb-pre-3','cb-pre-4'].map(id => {
+    const el = document.getElementById(id);
+    return id + ': ' + (el.checked ? 'CHECKED' : 'UNCHECKED') + (el.disabled ? '+DISABLED' : '');
+  });
+  showResult('cb-res2', states.join(' | '));
+}
+
+function updateToggleResult() {
+  const states = ['tog1','tog2','tog3'].map(id => {
+    const el = document.getElementById(id);
+    const label = el.parentElement.nextElementSibling.textContent;
+    return label + ':' + (el.checked ? 'ON' : 'OFF');
+  });
+  showResult('tog-res', states.join(' | '));
+}
+
+// ===== RADIO =====
+function checkRadioState() {
+  const radios = document.querySelectorAll('input[name="plan"]');
+  const states = Array.from(radios).map(r => r.value + ':' + (r.checked?'✓':'✗') + (r.disabled?'(disabled)':'')).join(' | ');
+  showResult('r-res3', states);
+}
+
+// ===== DATE PICKERS =====
+function setToday() {
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('date-input').value = today;
+  showResult('dt-res1', 'Set to today: ' + today);
+}
+
+function validateDateRange() {
+  const s = document.getElementById('start-date').value;
+  const e = document.getElementById('end-date').value;
+  if (s && e) {
+    const diff = (new Date(e) - new Date(s)) / (1000*60*60*24);
+    if (diff < 0) showResult('dt-res5', 'Error: End date is before start date!', 'error');
+    else showResult('dt-res5', 'Valid range: ' + diff + ' days', 'success');
+  }
+}
+
+// ===== INPUTS =====
+function validateForm() {
+  const name = document.getElementById('val-name').value;
+  const phone = document.getElementById('val-phone').value;
+  const url = document.getElementById('val-url').value;
+  if (!name) { showResult('val-res','Name is required!','error'); return; }
+  if (phone && !/^\d{10}$/.test(phone)) { showResult('val-res','Phone must be 10 digits!','error'); return; }
+  if (url && !/^https?:\/\/.+/.test(url)) { showResult('val-res','Invalid URL format!','error'); return; }
+  showResult('val-res','✅ All fields valid!','success');
+}
+
+function updateColor(val) {
+  document.getElementById('color-preview').style.background = val;
+  showResult('inp-res5', 'Color: ' + val);
+}
+
+// ===== ALERTS =====
+function triggerAlert() {
+  alert('Hello from Selenium Practice!\nThis is a browser alert.');
+  showResult('alert-res1', 'Alert was accepted', 'success');
+}
+
+function triggerConfirm() {
+  const r = confirm('Do you want to continue?');
+  showResult('alert-res2', 'Confirm result: ' + (r ? 'OK / Accepted' : 'Cancel / Dismissed'), r ? 'success' : 'warn');
+}
+
+function triggerPrompt() {
+  const r = prompt('Enter your automation framework:', 'Selenium');
+  if (r !== null) showResult('alert-res3', 'Prompt input: "' + r + '"', 'success');
+  else showResult('alert-res3', 'Prompt was dismissed', 'warn');
+}
+
+function openModal() {
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal(action) {
+  document.getElementById('modalOverlay').classList.remove('open');
+  const inp = document.getElementById('modalInput').value;
+  showResult('alert-res4', 'Modal ' + action + (inp ? ' | Input: "' + inp + '"' : ''), action==='confirmed' ? 'success' : 'warn');
+  document.getElementById('modalInput').value = '';
+}
+
+function delayedAlert() {
+  showResult('alert-res5', 'Alert will trigger in 3 seconds...', 'warn');
+  document.getElementById('btn-delayed-alert').disabled = true;
+  setTimeout(() => {
+    alert('This alert appeared after 3 second delay!');
+    showResult('alert-res5', 'Delayed alert was handled!', 'success');
+    document.getElementById('btn-delayed-alert').disabled = false;
+  }, 3000);
+}
+
+// ===== TABLES =====
+const tableData = [
+  [1,'Laptop Pro X','Electronics','₹89,999','View'],
+  [2,'USB Hub 7-Port','Accessories','₹1,499','View'],
+  [3,'Mechanical Keyboard','Peripherals','₹4,999','View'],
+  [4,'27" Monitor 4K','Displays','₹34,999','View'],
+  [5,'Wireless Mouse','Peripherals','₹2,499','View'],
+  [6,'SSD 1TB NVMe','Storage','₹7,999','View'],
+  [7,'RAM 16GB DDR5','Memory','₹5,499','View'],
+  [8,'Webcam 4K','Peripherals','₹6,999','View'],
+  [9,'Desk Lamp LED','Accessories','₹899','View'],
+];
+
+let currentPage = 0;
+const rowsPerPage = 3;
+
+function renderTable() {
+  const tbody = document.getElementById('table-body');
+  const start = currentPage * rowsPerPage;
+  const slice = tableData.slice(start, start + rowsPerPage);
+  tbody.innerHTML = slice.map(row => `<tr><td>${row[0]}</td><td>${row[1]}</td><td>${row[2]}</td><td>${row[3]}</td><td><button class="btn btn-secondary btn-sm" onclick="showResult('table-res2','Row clicked: ${row[1]}')">${row[4]}</button></td></tr>`).join('');
+  const totalPages = Math.ceil(tableData.length / rowsPerPage);
+  document.getElementById('page-info').textContent = 'Page ' + (currentPage+1) + ' of ' + totalPages;
+  document.getElementById('prev-page').disabled = currentPage === 0;
+  document.getElementById('next-page').disabled = currentPage >= totalPages - 1;
+}
+
+function changePage(dir) {
+  const totalPages = Math.ceil(tableData.length / rowsPerPage);
+  currentPage = Math.max(0, Math.min(totalPages-1, currentPage + dir));
+  renderTable();
+  showResult('table-res2', 'Navigated to page ' + (currentPage+1));
+}
+
+function countRows() {
+  const rows = document.querySelectorAll('#static-table tbody tr').length;
+  showResult('table-res', 'Total rows: ' + rows);
+}
+
+function getCell(row, col) {
+  const cell = document.querySelectorAll('#static-table tbody tr')[row]?.querySelectorAll('td')[col];
+  showResult('table-res', 'Cell['+row+']['+col+']: ' + (cell ? cell.textContent : 'N/A'));
+}
+
+function highlightRow(idx) {
+  document.querySelectorAll('#static-table tbody tr').forEach(r => r.classList.remove('highlight-row'));
+  const row = document.querySelectorAll('#static-table tbody tr')[idx];
+  if (row) { row.classList.add('highlight-row'); showResult('table-res', 'Row ' + idx + ' highlighted'); }
+}
+
+function getColumnData(col) {
+  const cells = document.querySelectorAll('#static-table tbody tr');
+  const data = Array.from(cells).map(r => r.querySelectorAll('td')[col]?.textContent).filter(Boolean);
+  showResult('table-res', 'Col ' + col + ': ' + data.join(', '));
+}
+
+// ===== DRAG & DROP =====
+let draggedId = null;
+
+function dragStart(e, id) {
+  draggedId = id;
+  e.dataTransfer.setData('text/plain', id);
+}
+
+function handleDrop(e, zoneId) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('dragover');
+  const id = e.dataTransfer.getData('text/plain');
+  const el = document.getElementById(id);
+  if (el) {
+    e.currentTarget.appendChild(el);
+    showResult('drag-res', 'Moved "' + el.textContent + '" to ' + zoneId);
+  }
+}
+
+function resetDrag() {
+  const src = document.getElementById('source-zone');
+  ['drag1','drag2','drag3','drag4'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) src.appendChild(el);
+  });
+  showResult('drag-res', 'Reset complete');
+}
+
+let sortDragging = null;
+
+function sortStart(e, el) { sortDragging = el; e.dataTransfer.effectAllowed = 'move'; }
+function sortOver(e, el) { e.preventDefault(); if (el !== sortDragging) el.style.borderTop = '2px solid var(--accent)'; }
+
+function sortDrop(e, el) {
+  e.preventDefault();
+  el.style.borderTop = '';
+  if (sortDragging && el !== sortDragging) {
+    const list = document.getElementById('sortable-list');
+    const allItems = [...list.children];
+    const dragIdx = allItems.indexOf(sortDragging);
+    const dropIdx = allItems.indexOf(el);
+    if (dragIdx < dropIdx) list.insertBefore(sortDragging, el.nextSibling);
+    else list.insertBefore(sortDragging, el);
+    showResult('sort-res', 'Reordered!');
+  }
+}
+
+// ===== FILES =====
+function showFileInfo(inputId, resultId) {
+  const f = document.getElementById(inputId).files[0];
+  if (f) showResult(resultId, 'File: ' + f.name + ' | Size: ' + (f.size/1024).toFixed(1) + 'KB | Type: ' + f.type, 'success');
+}
+
+function showMultiFileInfo() {
+  const files = document.getElementById('file-multi').files;
+  if (files.length) {
+    const info = Array.from(files).map(f => f.name).join(', ');
+    showResult('file-res2', files.length + ' files: ' + info, 'success');
+  }
+}
+
+// ===== WAITS =====
+function showDelayed() {
+  document.getElementById('spinner1').classList.add('active');
+  document.getElementById('delayed-element').style.display = 'none';
+  showResult('wait-res1', 'Waiting 3 seconds...', 'warn');
+  setTimeout(() => {
+    document.getElementById('spinner1').classList.remove('active');
+    document.getElementById('delayed-element').style.display = 'block';
+    showResult('wait-res1', 'Element is now visible!', 'success');
+  }, 3000);
+}
+
+function enableButton() {
+  const btn = document.getElementById('delayed-btn');
+  btn.disabled = true;
+  showResult('wait-res2', 'Button will be enabled in 4 seconds...', 'warn');
+  setTimeout(() => {
+    btn.disabled = false;
+    showResult('wait-res2', 'Button is now enabled! Click it.', 'success');
+  }, 4000);
+}
+
+function simulateLoad() {
+  document.getElementById('loading-indicator').style.display = 'block';
+  document.getElementById('loaded-content').style.display = 'none';
+  setTimeout(() => {
+    document.getElementById('loading-indicator').style.display = 'none';
+    document.getElementById('loaded-content').style.display = 'block';
+  }, 3000);
+}
+
+function fakeAjax() {
+  document.getElementById('spinner2').classList.add('active');
+  document.getElementById('ajax-result').textContent = '> Sending request...';
+  document.getElementById('ajax-result').className = 'result warn';
+  setTimeout(() => {
+    document.getElementById('spinner2').classList.remove('active');
+    showResult('ajax-result', '{"status":200,"message":"Data fetched successfully!","count":42}', 'success');
+  }, 2500);
+}
+
+// ===== MOUSE =====
+const hoverMenu = document.getElementById('hover-menu');
+const hoverDropdown = document.getElementById('hover-dropdown');
+if (hoverMenu) {
+  hoverMenu.addEventListener('mouseenter', () => hoverDropdown.style.display = 'block');
+  hoverMenu.addEventListener('mouseleave', () => hoverDropdown.style.display = 'none');
+}
+
+// ===== KEYBOARD =====
+function detectKey(e) {
+  const keyNames = { ' ':'SPACE', 'Enter':'ENTER', 'Backspace':'BACKSPACE', 'Tab':'TAB', 'Escape':'ESC', 'ArrowUp':'↑', 'ArrowDown':'↓', 'ArrowLeft':'←', 'ArrowRight':'→', 'Delete':'DEL' };
+  const key = keyNames[e.key] || e.key.toUpperCase();
+  document.getElementById('key-display').textContent = key;
+  showResult('key-res', 'Key: "' + e.key + '" | Code: ' + e.code + ' | KeyCode: ' + e.keyCode);
+}
+
+function detectShortcut(e) {
+  const parts = [];
+  if (e.ctrlKey || e.metaKey) parts.push('CTRL');
+  if (e.shiftKey) parts.push('SHIFT');
+  if (e.altKey) parts.push('ALT');
+  if (e.key && !['Control','Shift','Alt','Meta'].includes(e.key)) parts.push(e.key.toUpperCase());
+  if (parts.length > 1 || ['Enter','Escape','Tab','Delete'].includes(e.key)) {
+    showResult('shortcut-res', 'Shortcut: ' + parts.join('+'), 'success');
+    if (['Enter','Escape','Tab'].includes(e.key)) e.preventDefault();
+  }
+}
+
+// ===== DYNAMIC =====
+let dynCount = 0;
+
+function addDynamicElement() {
+  dynCount++;
+  const el = document.createElement('div');
+  el.className = 'dynamic-item';
+  el.id = 'dyn-el-' + dynCount;
+  el.setAttribute('data-index', dynCount);
+  el.textContent = '✦ Dynamic Element #' + dynCount + ' (id: dyn-el-' + dynCount + ')';
+  document.getElementById('dynamic-container').appendChild(el);
+  showResult('dyn-res', 'Added element #' + dynCount + ' | Total: ' + dynCount);
+}
+
+function removeDynamicElement() {
+  if (dynCount > 0) {
+    const el = document.getElementById('dyn-el-' + dynCount);
+    if (el) el.remove();
+    dynCount--;
+    showResult('dyn-res', 'Removed last element | Remaining: ' + dynCount, dynCount > 0 ? '' : 'warn');
+  } else showResult('dyn-res', 'No elements to remove', 'error');
+}
+
+function regenerateRandomElements() {
+  const container = document.getElementById('random-container');
+  const randomId = () => 'el-' + Math.random().toString(36).substr(2,8);
+  container.innerHTML = ['Alpha','Beta','Gamma'].map(name =>
+    `<div class="random-el" id="${randomId()}" style="font-family:Share Tech Mono,monospace;font-size:.78rem;color:var(--text-dim);padding:.4rem .8rem;border:1px solid var(--border);border-radius:4px;margin-bottom:.4rem">${name} — new random ID each time</div>`
+  ).join('');
+  showResult('dyn-res2', 'Regenerated with new random IDs!', 'warn');
+}
+
+function refreshStaleElement() {
+  const container = document.getElementById('stale-target').parentElement;
+  const old = document.getElementById('stale-target');
+  const newEl = document.createElement('div');
+  newEl.className = 'dynamic-item';
+  newEl.id = 'stale-target';
+  newEl.textContent = 'Re-rendered at ' + new Date().toLocaleTimeString() + ' — old reference is STALE!';
+  container.replaceChild(newEl, old);
+  showResult('dyn-res3', 'DOM refreshed — old element reference is now stale!', 'warn');
+}
+
+// ===== WINDOWS =====
+function openNewTab() {
+  window.open('about:blank', '_blank');
+  showResult('win-res1', 'New tab opened. Switch to it with driver.switchTo().window(handle)');
+}
+
+function openNewWindow() {
+  window.open('about:blank', '_blank', 'width=600,height=400,top=100,left=100');
+  showResult('win-res1', 'New window opened. Handles: use driver.getWindowHandles()');
+}
+
+function getWindowInfo() {
+  showResult('win-res2', 'Title: "' + document.title + '" | URL: ' + window.location.href.substring(0,50) + '...');
+}
+
+// ===== MISC =====
+function toggleHidden() {
+  const el = document.getElementById('hidden-text');
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+  el.style.fontFamily = 'Share Tech Mono, monospace';
+  el.style.fontSize = '.8rem';
+  el.style.color = 'var(--accent3)';
+  showResult('misc-res4', 'display:none element is now ' + (el.style.display === 'none' ? 'hidden' : 'visible'));
+}
+
+function toggleVisibility() {
+  const el = document.getElementById('invisible-text');
+  el.style.visibility = el.style.visibility === 'hidden' ? 'visible' : 'hidden';
+  showResult('misc-res4', 'visibility element is now ' + (el.style.visibility === 'hidden' ? 'invisible' : 'visible'));
+}
+
+// ===== RANGE SYNC =====
+document.getElementById('range-input').addEventListener('input', function() {
+  document.getElementById('range-progress').value = this.value;
+});
+
+// ===== INIT =====
+renderTable();
+regenerateRandomElements();
+</script>
+</body>
+</html>
